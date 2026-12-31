@@ -1,0 +1,1 @@
+{ "version": "0.0.1", "configurations": [{ "name": "go-bullet", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev"], "port": 5180 }] }

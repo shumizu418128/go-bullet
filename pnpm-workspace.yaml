@@ -1,0 +1,5 @@
+# wrangler(公開と、手元での起動)が使う実行ファイルの準備だけを許す
+allowBuilds:
+  esbuild: true
+  workerd: true
+  sharp: false

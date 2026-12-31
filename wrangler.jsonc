@@ -1,0 +1,11 @@
+{
+  "name": "go-bullet",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "site" },
+  // 指示の回数の上限。1人あたり1分に6回、全員の合計で1日に DAILY 回
+  "vars": { "DAILY": "300" },
+  "ratelimits": [{ "name": "PER_USER", "namespace_id": "5180", "simple": { "limit": 6, "period": 60 } }],
+  "durable_objects": { "bindings": [{ "name": "BUDGET", "class_name": "Budget" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Budget"] }]
+}

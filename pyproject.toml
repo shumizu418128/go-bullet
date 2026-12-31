@@ -1,0 +1,16 @@
+[project]
+name = "go-bullet"
+version = "1.0.0"
+description = "GO BULLET のブラウザだけで動く版。ここの Python はテスト用で、画面では Pyxel の公式Web版が site/ を動かす"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=9.2.0", "pyxel==3.0.8"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["site"]

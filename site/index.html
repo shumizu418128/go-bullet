@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>GO BULLET</title>
+<!-- Pyxel の公式Web版。初回だけ、Python と Pyxel の本体をインターネットから読み込む -->
+<script src="https://kitao.dev/pyxel/3.0.8/pyxel.js"></script>
+<style>
+canvas { cursor: none; image-rendering: pixelated }
+#order { width: min(560px, 90vw); padding: 20px 24px; border: 4px double #6468a0; border-radius: 6px; background: #10101e; color: #f4f0e0; font: 15px/1.6 system-ui, sans-serif }
+#order::backdrop { background: #0008 }
+#order h1 { margin: 0 0 10px; font-size: 20px; color: #f85848 }
+#order [name=text] { width: 100%; box-sizing: border-box; padding: 10px; border: 2px solid #6468a0; border-radius: 4px; background: #1c1c34; color: #fff; font: inherit; font-size: 17px }
+#order footer { display: flex; gap: 8px; margin-top: 14px }
+#order footer span { flex: 1 }
+#order button { padding: 6px 14px; border: 1px solid #6468a0; border-radius: 4px; background: #30305a; color: #f4f0e0; font: inherit; cursor: pointer }
+#order .go { background: #f8d040; color: #000 }
+#order :focus-visible { outline: 2px solid #f8d040; outline-offset: 1px }
+</style>
+<script src="bridge.js"></script>
+</head>
+<body><pyxel-run root="." name="main.py"></pyxel-run></body>
+</html>
