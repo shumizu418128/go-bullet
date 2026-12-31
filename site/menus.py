@@ -4,7 +4,7 @@ import math
 
 import pyxel
 from field import GUN_H, GUN_NAMES, GUN_W, HOLE, thumbnail
-from ui import GUN, MID, TEAM, C, W
+from ui import BIG, GUN, MID, TEAM, C, W
 from words import best_of, revival, verdict
 
 RETURN = {  # 復帰の回数ごとの説明
@@ -12,6 +12,27 @@ RETURN = {  # 復帰の回数ごとの説明
     1: "復帰は1人1回。2度目で退場、全員退場なら負け。",
     None: "倒れても5秒後に復帰。",
 }
+
+
+def opening(app) -> None:
+    """初回だけ出す案内。先に音声を決め、そのあとタイトルからメニューかチュートリアルへ進む。"""
+    ui = app.ui
+    ui.text(W / 2, 88, "GO BULLET", "gold", BIG, 0.5)
+    if app.gate == "match":
+        ui.text(W / 2, 168, "準備中", "dim", MID, 0.5)
+        return
+    if app.gate == "audio":
+        ui.text(W / 2, 140, "音声", "dim", MID, 0.5)
+        if ui.button(216, 168, 96, 24, "音声 入", size=MID):
+            app.hear(True)
+        if ui.button(328, 168, 96, 24, "音声 切", size=MID):
+            app.hear(False)
+        return
+    if ui.button(240, 160, 160, 28, "メインメニュー", size=MID):
+        app.enter_menu()
+    ready = bool(app.teams) and not app.waiting
+    if ui.button(240, 200, 160, 28, "チュートリアル", on=ready, enabled=ready, size=MID):
+        app.tutorial()
 
 
 def setup(app) -> None:

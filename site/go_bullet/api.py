@@ -23,7 +23,7 @@ class Api:
         self.series: Series | None = None
         self.settled = False  # 今のラウンドを見終えたか
         self.gets = {"home": self.home, "teams": self.teams, "replays": self.store.list}
-        self.posts = {"match": self.match, "settle": self.settle, "next": self.next, "stop": self.stop, "order": self.order}
+        self.posts = {"match": self.match, "settle": self.settle, "next": self.next, "stop": self.stop, "order": self.order, "opened": self.opened}
 
     async def handle(self, method: str, name: str, body: dict | None = None) -> tuple[bool, object]:
         """(応じられたか, 答え)。答えは画面の側で書き換えられてもよいよう、写しを渡す。"""
@@ -60,12 +60,27 @@ class Api:
             "guns": INFO["guns"],
             "rules": INFO["rules"],
             "choice": self.last_choice(),
+            "opened": self.seen(),
         }
 
     def last_choice(self) -> dict:
         """前回の設定。今は選べない値になっていたら使わない。"""
         c = self.store.choice()
-        return c if self.valid(c) else {}
+        if not self.valid(c):
+            return {}
+        return {k: c[k] for k in ("map", "red", "blue", "target", "respawns", "orders") if k in c}
+
+    def seen(self) -> bool:
+        """初回の案内を済ませたか。以前に試合を始めた保存も、済ませたものとして扱う。"""
+        c = self.store.choice()
+        return bool(c.get("opened")) or self.valid(c)
+
+    async def opened(self, _b: dict) -> dict:
+        """初回の案内を見終えた。"""
+        c = dict(self.store.choice())
+        c["opened"] = True
+        self.store.choose(c)
+        return {}
 
     def valid(self, c: dict) -> bool:
         return c.get("map") in MAP and c.get("target") in TARGETS and c.get("respawns") in RESPAWNS
@@ -91,7 +106,7 @@ class Api:
         squads = [self.squad(b.get("red")), self.squad(b.get("blue"))]
         await self.stop({})
         self.series = Series(b["map"], b["target"], squads, respawns=b.get("respawns"), ordering=b.get("orders") is True)
-        self.store.choose({k: b.get(k) for k in ("map", "red", "blue", "target", "respawns")} | {"orders": b.get("orders") is True})
+        self.store.choose({k: b.get(k) for k in ("map", "red", "blue", "target", "respawns")} | {"orders": b.get("orders") is True, "opened": True})
         return await self.begin()
 
     async def begin(self) -> dict:
