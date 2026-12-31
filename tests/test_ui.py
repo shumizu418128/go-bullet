@@ -76,6 +76,10 @@ class Driver:
         self.api = Api(Store(self.box), Coach(rigged))
         self.app = App(Local(self.api, self.loop), f"{ROOT}/site/", headless=True)
         self.step(2)
+        self.until(lambda: self.app.maps)
+        if self.app.gate == "audio":
+            self.click(264, 180)  # 音声 入
+            self.click(320, 174)  # メインメニュー
 
     def step(self, n=1):
         for _ in range(n):
@@ -109,6 +113,26 @@ class Driver:
 @pytest.fixture(scope="module")
 def ui():
     return Driver()
+
+
+def test_first_launch():
+    """初回は音声を選んだあと、チュートリアルで BO1 が始まる。"""
+    driver = Driver()
+    driver.box.chosen = ""
+    app = App(Local(driver.api, driver.loop), f"{ROOT}/site/", headless=True)
+    driver.app = app
+    driver.until(lambda: app.maps and app.gate == "audio")
+    assert not app.audio.on
+    driver.click(376, 180)  # 音声 切
+    assert app.gate == "title" and not app.audio.on and not app.voice
+    driver.until(lambda: app.teams)
+    driver.click(320, 214)  # チュートリアル
+    driver.until(lambda: app.screen == "watch" and app.play)
+    assert app.choice["target"] == 1 and app.play.rec["series"]["target"] == 1
+    again = App(Local(driver.api, driver.loop), f"{ROOT}/site/", headless=True)
+    driver.app = again
+    driver.until(lambda: again.maps)
+    assert again.gate == "" and again.screen == "setup"
 
 
 def test_setup(ui):
@@ -223,7 +247,8 @@ def test_choice_is_kept(ui):
 
     def reopen():
         app = App.__new__(App)
-        app.teams, app.net, app.choice = None, ui.app.net, {"map": "", "red": "", "blue": "", "target": 3, "respawns": None, "orders": False}
+        app.teams, app.net, app.choice, app.gate = None, ui.app.net, {"map": "", "red": "", "blue": "", "target": 3, "respawns": None, "orders": False}, ""
+        app.audio, app.voice = type("Audio", (), {"on": False})(), False
         app.on_home(ask("GET", "home"))
         app.on_teams(ask("GET", "teams"))
         return app.choice

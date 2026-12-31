@@ -32,6 +32,8 @@ class App:
         pyxel.colors[:] = list(PALETTE.values())
         self.net, self.ui = net, Ui(folder)
         self.audio, self.guns = Audio(), arsenal()
+        self.audio.on = False  # 前回の起動を確かめるまで、曲は鳴らさない
+        self.gate = ""  # 初回の案内。audio のあと title。済みなら空
         self.screen = "setup"
         self.waiting: dict[int, tuple] = {}  # 返事を待っている要求と、届いたときにすること、断られたときにすること
         self.notice = ""
@@ -78,6 +80,10 @@ class App:
     def on_home(self, v: dict) -> None:
         self.maps, self.home, self.voice = v["maps"], v, self.net.speaks()
         self.choice |= {"map": self.maps[0]["id"]} | v.get("choice", {})  # 前回の設定から始める
+        if v.get("opened"):
+            self.audio.on = True
+        else:
+            self.gate, self.voice, self.audio.on = "audio", False, False
         if self.teams:
             self.on_teams(self.teams)
 
@@ -104,6 +110,41 @@ class App:
 
     def start(self) -> None:
         self.ask("POST", "match", lambda rec: self.show(rec, live=True), dict(self.choice))
+
+    def hear(self, on: bool) -> None:
+        """初回の音声。入なら曲と読み上げ、切ならどちらも止める。"""
+        self.audio.on = on
+        self.voice = on and self.net.speaks()
+        if not on:
+            self.net.hush()
+        self.gate = "title"
+
+    def mark_opened(self) -> None:
+        self.gate = ""
+        self.ask("POST", "opened", lambda _: None)
+
+    def enter_menu(self) -> None:
+        """初回の案内から、いつもの設定画面へ進む。"""
+        self.mark_opened()
+        self.screen = "setup"
+
+    def tutorial(self) -> None:
+        """チュートリアル。設定画面を飛ばし、BO1で試合を始める。"""
+        if not self.teams or self.waiting:
+            return
+        self.choice["target"] = 1
+        self.gate = "match"
+        self.ask("POST", "opened", lambda _: None)
+        self.ask("POST", "match", self.began, dict(self.choice), self.missed)
+
+    def began(self, rec: dict) -> None:
+        """チュートリアルの試合が用意できた。"""
+        self.gate = ""
+        self.show(rec, live=True)
+
+    def missed(self) -> None:
+        """チュートリアルの試合を始められなかった。タイトルへ戻す。"""
+        self.gate = "title"
 
     def go(self, screen: str) -> None:
         self.screen, self.page, self.notice = screen, 0, ""
@@ -294,6 +335,10 @@ class App:
         pyxel.cls(C["back"])
         if not self.maps:
             self.ui.text(W / 2, H / 2 - 6, self.notice or "読み込み中", "dim", MID, 0.5)
+        elif self.gate:
+            menus.opening(self)
+            if self.notice:
+                self.ui.text(W / 2, H - 13, self.notice, "gold", align=0.5)
         elif self.screen == "watch":
             watch.watch(self)
         else:
