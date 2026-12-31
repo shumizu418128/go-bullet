@@ -207,6 +207,8 @@ def test_series(ui):
     # ラウンドの合間に、練習で勝った装備へ持ち替えている
     guns = [t["guns"] for t in app.play.rec["teams"]]
     assert guns[0].count(2) >= 2 and guns[1].count(0) >= 2
+    ui.click(605, 350)  # 勝利が決まったあとの「戻る」
+    assert app.screen == "setup" and app.play is None
 
 
 def test_choice_is_kept(ui):
@@ -239,8 +241,9 @@ def test_choice_is_kept(ui):
 
 def test_replay(ui):
     app = ui.app
-    ui.click(350, 200)  # 何もない所
-    app.leave()
+    if app.screen == "watch":
+        ui.click(350, 200)  # 何もない所
+        app.leave()
     assert app.screen == "setup"
     ui.click(520, 18)
     assert app.screen == "replays"
