@@ -26,6 +26,7 @@ pnpm wrangler secret put TYPESAFE_API_KEY   # 赤への指示を使うとき。J
 
 - 指示の回数は、1人あたり1分に6回、全員の合計で1日300回まで(`wrangler.jsonc`)。遊ぶ人の指示の文章は Jev(api.typesafe.ai)へ送られる。
 - `site/` だけを GitHub Pages などに置いても動く。そのときは、赤への指示だけが使えない。
+- Pyxel Web Launcher でも遊べる。公開先は https://kitao.dev/pyxel/launcher/?run=shumizu418128/go-bullet/main/site/main 。こちらでも赤への指示は使えない。https://go-bullet.tari3.cc/ とは別の入口で、保存も分かれる。
 
 ## しくみ
 

@@ -2,6 +2,9 @@
 
 import asyncio
 import json
+import os
+import sys
+from pathlib import Path
 
 import js
 from app import App
@@ -10,6 +13,22 @@ from go_bullet.cast.yomi import spoken
 from go_bullet.games import Core
 from go_bullet.orders import Jev
 from go_bullet.store import Store
+
+
+def prepare() -> None:
+    """Pyxel Web Launcher では bridge.js が無い。フォントの場所を合わせ、同じ橋渡しを用意する。"""
+    here = Path(__file__).resolve().parent
+    if here.name == "site" and not Path("umplus_j10r.bdf").is_file():
+        os.chdir(here)
+        sys.path.insert(0, str(here))
+    try:
+        js.go_bullet.choice
+        return
+    except Exception:
+        js.eval(Path("launcher.js").read_text(encoding="utf-8"))
+
+
+prepare()
 
 
 class Box:
