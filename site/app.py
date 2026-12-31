@@ -23,7 +23,12 @@ KEYS = [pyxel.KEY_1, pyxel.KEY_2, pyxel.KEY_3, pyxel.KEY_4]
 
 class App:
     def __init__(self, net, folder: str = "", headless: bool = False):
-        pyxel.init(W, H, title="GO BULLET", fps=30, quit_key=pyxel.KEY_NONE, headless=headless)
+        try:
+            started = pyxel.width == W and pyxel.height == H
+        except Exception:
+            started = False
+        if not started:
+            pyxel.init(W, H, title="GO BULLET", fps=30, quit_key=pyxel.KEY_NONE, headless=headless)
         pyxel.colors[:] = list(PALETTE.values())
         self.net, self.ui = net, Ui(folder)
         self.audio, self.guns = Audio(), arsenal()
