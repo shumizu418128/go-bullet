@@ -16,7 +16,7 @@ pnpm test             # テスト。2分半ほど
 
 ## 公開
 
-置き場所は Cloudflare Workers の無料枠を想定している。設定は `wrangler.jsonc`。
+置き場所は Cloudflare Workers の無料枠を想定している。設定は `wrangler.jsonc`。公開先は https://go-bullet.tari3.cc/ 。
 
 ```sh
 pnpm wrangler login                         # Cloudflare のアカウントでログイン
