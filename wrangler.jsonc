@@ -2,6 +2,9 @@
   "name": "go-bullet",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "go-bullet.tari3.cc", "custom_domain": true }],
   "assets": { "directory": "site" },
   // 指示の回数の上限。1人あたり1分に6回、全員の合計で1日に DAILY 回
   "vars": { "DAILY": "300" },
