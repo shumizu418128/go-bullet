@@ -115,11 +115,21 @@ def update() -> None:
     app.update()
 
 
+def pointer() -> None:
+    """読み込み中の矢印。この時点では配色がまだ Pyxel の初期値。"""
+    x, y = pyxel.mouse_x, pyxel.mouse_y
+    for i, n in enumerate((1, 2, 3, 4, 5, 6, 7, 8, 5, 2)):
+        pyxel.line(x, y + i, x + n, y + i, 0)
+        if 0 < i < 9:
+            pyxel.line(x + 1, y + i, x + n - 1, y + i, 7)
+
+
 def draw() -> None:
     global frames
     if app is None:
         pyxel.cls(0)
         pyxel.text(W / 2 - 20, H / 2 - 3, "loading...", 7)
+        pointer()
         frames += 1
         return
     app.draw()
