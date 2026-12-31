@@ -61,6 +61,8 @@ def watch(app) -> None:
         answer(app)
     caption(app)
     controls(app)
+    if app.play is None:  # 「戻る」は描画の途中で観戦をやめるので、決着の演出は続けない
+        return
     if app.writing:
         banner(app, [("作戦会議中", "gold", BIG), ("赤への指示を決めています", "dim", SMALL)])
     elif app.asking:
@@ -269,7 +271,7 @@ def next_buttons(app, x: float, y: int) -> None:
     if app.ui.button(x, y, 72, 18, "もう一度見る"):
         app.seek(0)
         app.play.paused = False
-    if app.ui.button(x + 78, y, 72, 18, "次の試合へ" if app.play.live else "一覧へ戻る", on=True):
+    if app.ui.button(x + 78, y, 72, 18, "ホームへ戻る" if app.play.live else "一覧へ戻る", on=True):
         app.leave()
 
 
